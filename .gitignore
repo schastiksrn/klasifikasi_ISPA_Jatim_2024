@@ -13,13 +13,13 @@ Thumbs.db
 desktop.ini
 
 # Berkas besar: aktifkan bila PDF sumber tidak ingin ikut ke repo
-# data/raw/*.pdf
+# data/mentah/*.pdf
 
 # Arsip kerja — disimpan lokal, tidak ikut repo
 ANALYSIS_STATE.ipynb
 Pembagian Pengerjaan Proposal Data Wrangling.pdf
-data/raw/105__*_profil-kesehatan-2025-*.pdf
-data/raw/data_curah_hujan_mentah/
+data/mentah/105__*_profil-kesehatan-2025-*.pdf
+data/mentah/data_curah_hujan_mentah/
 data/processed/*_2025.csv
 output/extract/
 output/pilot_label.csv
