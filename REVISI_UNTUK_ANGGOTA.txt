@@ -1,0 +1,215 @@
+================================================================
+REVISI DOKUMEN PROPOSAL — KELOMPOK 9
+Disusun 4 Desember 2026, berdasarkan draf F.1–F.5 (Scholastika)
+================================================================
+
+Dokumen Google Docs masih memakai rancangan lama: seleksi fitur tiga
+lapis, lima algoritma regresi, target berupa jumlah kasus, dan evaluasi
+K-Fold. Rancangan yang disepakati sekarang berbeda. Semua revisi di
+bawah ini mengacu pada acuan berikut.
+
+
+----------------------------------------------------------------
+ACUAN METODOLOGI (jangan diubah tanpa diskusi kelompok)
+----------------------------------------------------------------
+
+1. Variabel respons
+   Laju penemuan kasus pneumonia balita = jumlah kasus dibagi jumlah
+   balita dikali 1.000. Satuannya kasus per 1.000 balita.
+   BUKAN jumlah kasus mentah.
+
+2. Prediktor
+   Lima variabel: iku, sanitasi, kepadatan, imunisasi_idl,
+   asi_eksklusif.
+   TIDAK ADA seleksi fitur (filter, wrapper, embedded). Pemilihan
+   variabel didasarkan pada kerangka jalur paparan dan batas jumlah
+   observasi (n = 38).
+
+3. Model
+   Ketiga model memakai lima prediktor yang sama, agar perbedaan
+   hasil hanya berasal dari algoritmanya.
+   - OLS              : untuk inferensi dan uji asumsi
+   - Ridge            : untuk prediksi
+   - Gamma GLM        : pembanding asumsi varians
+   Poisson dan binomial negatif TIDAK dipakai karena keduanya
+   memodelkan cacah, sedangkan respons di sini adalah laju.
+
+4. Validasi dan metrik
+   Leave-One-Out Cross Validation (LOOCV), 38 lipatan.
+   Metrik: R2, RMSE, MAE.
+   MAPE tidak dipakai.
+
+
+================================================================
+A. FATHMA — Judul, Ringkasan, D.1–D.3, Daftar Pustaka
+================================================================
+
+A1. RINGKASAN (bagian 3)
+    Sekarang : target "jumlah kasus pneumonia"; seleksi fitur Filter
+               (korelasi + VIF), Wrapper (RFE), Embedded (Lasso);
+               lima algoritma (OLS, Ridge, Lasso, ElasticNet, Random
+               Forest Regressor); K-Fold; metrik RMSE, MAE, MAPE, R2.
+    Ganti    : target laju per 1.000 balita; tanpa seleksi fitur;
+               tiga model (OLS, Ridge, Gamma GLM); LOOCV; metrik
+               R2, RMSE, MAE.
+    Alasan   : kalimat "memprediksi jumlah kasus" bertentangan dengan
+               F.1 yang memakai laju. Pembaca akan bingung sejak
+               ringkasan.
+
+A2. D.2 RUMUSAN MASALAH
+    Butir 2  : "berdasarkan hasil penerapan teknik seleksi fitur"
+               -> ganti menjadi pemilihan prediktor berbasis kerangka
+               jalur paparan dan batas jumlah observasi.
+    Butir 3  : "Ordinary Least Squares, Ridge, Lasso, ElasticNet, dan
+               Random Forest Regressor"
+               -> ganti menjadi OLS, Ridge, dan Gamma GLM.
+
+A3. D.3 TUJUAN
+    Butir 2  : "melalui kombinasi metode seleksi fitur"
+               -> sesuaikan dengan D.2 butir 2.
+    Butir 3  : "beberapa algoritma regresi"
+               -> sebutkan tiga model secara eksplisit.
+
+A4. D.1 LATAR BELAKANG
+    Paragraf 2 menyebut kemiskinan dan ketersediaan fasilitas
+    kesehatan sebagai faktor determinan, padahal keduanya tidak masuk
+    model. Ubah menjadi "dipertimbangkan, namun tidak dipakai karena
+    tidak tersedia pada level kabupaten/kota" atau "karena batas
+    jumlah prediktor".
+
+A5. JUDUL
+    Halaman sampul menulis "Prediksi Laju Kasus", bagian 1 menulis
+    "Prediksi Angka Kasus". Pilih satu dan pakai konsisten di seluruh
+    dokumen. Bila tetap "Angka Kasus", normalisasinya harus dijelaskan
+    di D.1.
+
+A6. DAFTAR PUSTAKA
+    Belum memuat rujukan metode yang dipakai sekarang. Perlu ditambah:
+    - Ridge Regression (Hoerl & Kennard)
+    - Gamma GLM (mis. McCullagh & Nelder, atau Dobson)
+    - galat baku robust HC3 (MacKinnon & White)
+    - Leave-one-out cross validation
+    - publikasi BPS Provinsi Jawa Timur Dalam Angka 2025
+    - portal Satu Data Provinsi Jawa Timur
+    Nomor sitasi disesuaikan setelah ditambah.
+
+
+================================================================
+B. NASYWA — E.1, E.2, F.3, F.4
+================================================================
+
+B1. E.1 STUDI LITERATUR
+    Paragraf 2 dan 3 memposisikan proyek sebagai perbandingan
+    strategi seleksi fitur (filter, wrapper, embedded) dan model
+    teregularisasi + Random Forest. Ini tidak lagi sesuai.
+    Ganti menjadi: proyek membandingkan kecocokan asumsi regresi
+    melalui OLS, Ridge, dan Gamma GLM, dengan penekanan pada
+    pelanggaran heteroskedastisitas dan penanganannya.
+
+B2. E.2 KONSEP DAN TEORI PENDUKUNG
+    Isi sekarang: VIF sebagai metode filter, RFE, Lasso, ElasticNet,
+    Random Forest. Seluruh bagian ini perlu diganti.
+    Yang harus ada:
+    - Regresi linear berganda dan asumsi klasiknya
+    - Ridge Regression: bentuk penalti dan alasan dipakai saat n kecil
+    - Gamma GLM: fungsi hubung log dan asumsi Var(Y) sebanding mu^2
+    - Uji asumsi: Ramsey RESET, Shapiro-Wilk, Breusch-Pagan, VIF,
+      jarak Cook
+    - Galat baku robust HC3: rumus dan alasan pemakaian
+    - Leave-one-out cross validation
+    Yang bisa dihapus: RFE, Lasso, ElasticNet, Random Forest.
+
+B3. F.3 METODE ANALISIS
+    Isi sekarang: dua skenario (baseline 10 prediktor vs seleksi
+    fitur), RFECV, LassoCV, GridSearchCV, lima algoritma.
+    Ganti seluruhnya. Draf lengkapnya sudah ada di notebook
+    DRAFT_PROPOSAL_Scholastika.ipynb sel F.3 dan bisa dipakai
+    langsung, isinya:
+    - kerangka pemodelan dan persamaan regresi
+    - tabel empat model (M1 OLS, M2 Ridge, M3 Gamma GLM,
+      M4 OLS pada log(1+y)), seluruhnya lima prediktor
+    - alasan Poisson dan binomial negatif tidak dipakai
+    - tabel 4/5/6/7 prediktor sebagai bukti overfitting
+    - lima uji asumsi beserta ambang keputusan
+    - rumus HC3 dan alasan pemakaian
+    - skema LOOCV dan rumus R2, RMSE, MAE
+
+B4. F.4 EVALUASI
+    Yang dipertahankan: LOOCV sudah benar, jangan diubah.
+    Yang diganti:
+    - MAPE dihapus, cukup R2, RMSE, MAE
+    - satuan "jumlah kasus" -> "kasus per 1.000 balita"
+    - tambah bagian hasil uji asumsi (RESET, Shapiro-Wilk,
+      Breusch-Pagan, VIF, jarak Cook)
+    - tambah uji sensitivitas tanpa kota berpengaruh
+    - tambah hasil galat baku HC3
+    - kriteria keberhasilan jangan hanya "RMSE turun", tetapi juga
+      "kesimpulan tidak berubah antara galat baku biasa dan HC3"
+    Draf lengkapnya ada di sel F.4 notebook yang sama.
+
+
+================================================================
+C. PERBAIKAN TEKNIS (pemegang bagian masing-masing)
+================================================================
+
+C1. F.2 (Scholastika)
+    - kode wilayah: BUKAN kode Kemendagri 35.01-35.79, melainkan
+      kode BPS empat digit yang disimpan sebagai teks
+    - RobustScaler tidak dipakai; yang dipakai z-score (StandardScaler)
+      dan dihitung di dalam setiap lipatan validasi
+    - transformasi log hanya pada variabel kepadatan, bukan pada
+      seluruh variabel yang menceng
+    - imputasi tidak pernah dijalankan karena tidak ada nilai hilang;
+      tulis sebagai prosedur yang berlaku bila ditemukan nilai kosong
+
+C2. F.5 (Scholastika)
+    - nomor gambar: "Gambar 1" -> "Gambar 4" (menyesuaikan urutan
+      gambar di dokumen)
+    - tabel tahapan masih kosong, harus diisi 13 baris
+    - "tahap 7-10" -> "tahap 7-11"
+    - "tiga algoritma" -> "tiga model regresi"
+
+C3. F.1 (Scholastika)
+    - "Defenisi" -> "Definisi"
+    - "Presentase" -> "Persentase"
+    - "mendapan" -> "mendapat"
+    - "berumber dari Ptofil" -> "bersumber dari Profil"
+    - "asi_ekslusif" di tabel vs "asi_eksklusif" di penjelasan;
+      samakan dengan nama kolom di dataset
+
+C4. F.1 dan F.3 (lintas penulis)
+    F.1 menyebut "8 kandidat prediktor", F.3 menyebut "seluruh 10
+    prediktor". Dataset hanya memuat 9 kolom: 1 respons + 8 prediktor.
+
+C5. Lampiran
+    Nama repo masih klasifikasi_ISPA_Jatim_2024, tidak sesuai isi.
+
+C6. Bagian 9 (Pernyataan AI)
+    Tertulis metodologi dikerjakan "sepenuhnya secara mandiri",
+    padahal kerangka kode dibantu AI. Sesuaikan dengan butir-butir
+    yang sudah disebut di atasnya.
+
+
+================================================================
+D. YANG SUDAH SELARAS (tidak perlu diubah)
+================================================================
+
+- F.1 sumber data dan definisi lima prediktor
+- keputusan tidak menghapus pencilan (F.2.5)
+- penggunaan LOOCV di F.4
+- penamaan lima prediktor di seluruh bagian
+
+
+================================================================
+E. CATATAN UNTUK RAPAT
+================================================================
+
+1. Pembagian tugas di bagian 2 menulis F.3 dikerjakan Scholastika
+   DAN Nasywa. Tentukan satu penulis utama, atau tulis "bersama".
+2. Angka di F.4 akan diperbarui setelah pipeline selesai dijalankan
+   ulang. Nilai yang beredar sekarang masih dari perhitungan
+   sementara; jangan dikutip sebelum dikonfirmasi.
+3. Semua angka harus berasal dari satu kali eksekusi notebook yang
+   sama, agar tidak ada versi yang berbeda antar bagian.
+
+================================================================
